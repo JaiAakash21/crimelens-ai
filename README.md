@@ -1,5 +1,7 @@
 # CrimeLens AI
 
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white) ![React Native](https://img.shields.io/badge/React%20Native-20232A?style=flat-square&logo=react&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+
 Urban Safety Intelligence Platform powered by Artificial Intelligence for incident classification, crime hotspot detection, risk scoring, and smart crime reporting.
 
 CrimeLens AI is an intelligent platform that empowers citizens and law enforcement agencies by providing real-time incident reporting, AI-assisted crime analysis, interactive crime mapping, and predictive insights to improve public safety.
