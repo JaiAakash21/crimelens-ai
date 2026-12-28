@@ -62,10 +62,15 @@ function MapLayers({
 
     if (incidents) {
       incidents.forEach((inc) => {
-        const marker = L.marker([inc.lat, inc.lng], { icon: markerIcon })
-          .bindPopup(
-            `<b>${inc.title}</b><br />${inc.incident_type.replace(/_/g, " ")}<br />${new Date(inc.occurred_at).toLocaleDateString()}`
-          );
+        // Incident fields are user-provided. DOM text nodes prevent HTML injection.
+        const popup = document.createElement("div");
+        const title = document.createElement("b");
+        title.textContent = inc.title;
+        popup.append(title, document.createElement("br"),
+          document.createTextNode(inc.incident_type.replace(/_/g, " ")),
+          document.createElement("br"),
+          document.createTextNode(new Date(inc.occurred_at).toLocaleDateString()));
+        const marker = L.marker([inc.lat, inc.lng], { icon: markerIcon }).bindPopup(popup);
         marker.addTo(map);
         markersRef.current.push(marker);
       });
@@ -84,15 +89,19 @@ function MapLayers({
     if (hotspots) {
       hotspots.forEach((hs) => {
         const color = getHotspotColor(hs.risk_level);
+        const popup = document.createElement("div");
+        const title = document.createElement("b");
+        title.textContent = `Hotspot #${hs.cluster_id}`;
+        popup.append(title, document.createElement("br"),
+          document.createTextNode(`Risk: ${hs.risk_level}`), document.createElement("br"),
+          document.createTextNode(`Incidents: ${hs.point_count}`));
         const circle = L.circle([hs.center_lat, hs.center_lng], {
           radius: hs.radius_meters,
           color,
           fillColor: color,
           fillOpacity: 0.15,
           weight: 2,
-        }).bindPopup(
-          `<b>Hotspot #${hs.cluster_id}</b><br />Risk: ${hs.risk_level}<br />Incidents: ${hs.point_count}`
-        );
+        }).bindPopup(popup);
         circle.addTo(map);
         circlesRef.current.push(circle);
       });
@@ -140,3 +149,4 @@ export function MapView({
     </div>
   );
 }
+

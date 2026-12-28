@@ -41,7 +41,7 @@ export const incidentTypes = [
   { label: "Other", value: "other" },
 ] as const;
 
-export const API_BASE_URL = "http://10.89.77.170:8000/api/v1"
+export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 export const MAP_STYLE = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
 
@@ -51,3 +51,4 @@ export const BANGALORE_DEFAULT_REGION = {
   latitudeDelta: 0.0922,
   longitudeDelta: 0.0421,
 } as const;
+

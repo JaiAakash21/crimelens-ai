@@ -42,3 +42,10 @@ pnpm-debug.log*
 coverage/
 *.sqlite
 *.sqlite3
+
+# Versioned templates contain placeholders only.
+!.env.example
+.venv/
+*.egg-info/
+backend/build/
+*.tsbuildinfo

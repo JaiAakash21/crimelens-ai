@@ -1,122 +1,87 @@
 # CrimeLens AI
 
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white) ![React Native](https://img.shields.io/badge/React%20Native-20232A?style=flat-square&logo=react&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+[![CI](https://github.com/JaiAakash21/crimelens-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/JaiAakash21/crimelens-ai/actions/workflows/ci.yml)
 
-Urban Safety Intelligence Platform powered by Artificial Intelligence for incident classification, crime hotspot detection, risk scoring, and smart crime reporting.
+A hackathon prototype for reporting incidents, visualizing reported events, classifying incident descriptions, identifying geographic concentrations and estimating route-level risk. The risk scores and route suggestions are decision-support estimates, not verified crime predictions or guarantees of personal safety.
 
-CrimeLens AI is an intelligent platform that empowers citizens and law enforcement agencies by providing real-time incident reporting, AI-assisted crime analysis, interactive crime mapping, and predictive insights to improve public safety.
+## What it contains
 
-## Key Features
-### Smart Incident Reporting
-Report crime incidents in real time, 
-Add title, description, category, and location ,
-Simple and user-friendly reporting interface.
+- **Mobile app:** Expo / React Native interface for incident reporting, history and a map.
+- **Dashboard:** Next.js, React Query and Leaflet/CARTO for reported incidents, hotspots, trends and user management.
+- **API:** FastAPI with Pydantic schemas and service/route separation, Supabase authentication/database/storage, Gemini classification, DBSCAN hotspot clustering, a historical risk engine and OSRM routing.
+- **Database:** SQL schema, storage setup and demo seed scripts in `packages/database/`.
 
-### Interactive Crime Map
-Google Maps integration,
-Display reported incidents geographically ,
-Visualize crime-prone areas.
+```mermaid
+flowchart LR
+    M[Expo mobile] --> A[FastAPI REST API]
+    D[Next.js dashboard] --> A
+    A --> S[Supabase auth / database / storage]
+    A --> G[Gemini classification]
+    A --> H[Hotspot clustering / risk scoring]
+    A --> O[OSRM routing]
+```
 
-### Hotspot Detection
-Detect areas with high crime concentration ,
-Support preventive policing,
-Dynamic hotspot visualization.
+## Run locally
 
-### Smart Route Planning
-OSRM Routing integration,
-Suggest safer routes,
-Avoid high-risk areas.
+Use Python 3.12, [uv](https://docs.astral.sh/uv/), and Node.js 24. The backend test suite does not require real credentials. To run the interactive application, create a development Supabase project, run the schema and storage migrations in order, and obtain a development Gemini API key. Seed data is optional; do not use production or personal incident records for a demo.
 
-### Admin Dashboard
-Monitor reported incidents ,
-Visualize crime trends,
-Generate analytical reports,
-Manage users and incidents.
-
-## Project Goals
-1.Improve public safety 
-2.Enable smarter crime reporting
-3.Support proactive policing
-4.Provide AI-assisted decision making
-5.Enhance transparency between citizens and authorities
-6.Build safer and smarter communities
-
-## Prerequisites
-
-- Python 3.12+
-- Node.js 20+
-- Expo CLI (`npm install -g expo-cli`)
-
-## Backend
+### Backend
 
 ```bash
 cd backend
-python -m venv venv
-# Windows: .\venv\Scripts\activate
-# macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
-pip install google-genai
-cp .env.example .env   # then fill in your API keys
-python -m uvicorn api.main:app --reload --port 8000
+uv sync --locked --no-install-project
+cp .env.example .env
+# Fill in your development keys in .env.
+uv run --no-sync uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-API docs at `http://localhost:8000/docs`.
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp` if needed. The documented `DEBUG=true` development setting enables [Swagger UI](http://localhost:8000/docs). The health endpoint is `/api/v1/health`. Never expose the Supabase service key or Gemini key in frontend environment files.
 
-### Run tests
-
-```bash
-cd backend
-python -m pytest tests/ -v
-```
-
-### Lint
-
-```bash
-cd backend
-ruff check .
-```
-
-## Dashboard (Next.js)
+### Dashboard
 
 ```bash
 cd apps/dashboard
-npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build
-npm run start      # serve production build
+npm ci
+npm run dev
 ```
 
-## Mobile (React Native / Expo)
+Open http://localhost:3000. The default backend is `http://localhost:8000/api/v1`; set `NEXT_PUBLIC_API_URL` locally if the API is hosted elsewhere.
+
+### Mobile
 
 ```bash
 cd apps/mobile
-npm install
-npx expo start     # opens Expo dev tools
-npx expo start --web    # web preview
-npx expo start --android  # Android emulator
-npx expo start --ios      # iOS simulator
+npm ci
+cp .env.example .env
+npx expo start
 ```
 
-### Typecheck
+Set `EXPO_PUBLIC_API_URL` to your reachable development backend (including `/api/v1`). For an Android emulator use the emulator's host alias; for a physical device, use the development computer's LAN address and a trusted local network. Restart Expo after changing the environment. Do not put secrets in an Expo public environment variable.
+
+## Tests and CI
 
 ```bash
-cd apps/mobile
-npx tsc --noEmit
+cd backend
+uv sync --locked --no-install-project
+uv run --no-sync pytest -q
 ```
 
-## Project Structure
+The backend suite exercises incident reporting, classification, geospatial utilities, hotspot clustering and risk scoring. It mocks authentication and external services where required. CI also typechecks both frontend apps against their committed npm lockfiles (`npm ci`, then `npx tsc --noEmit`).
 
-```
-crimelens ai/
-├── backend/           # FastAPI + Supabase + Gemini
-│   ├── api/
-│   │   ├── routers/   # Endpoints
-│   │   ├── services/  # Business logic
-│   │   ├── models/    # Pydantic schemas
-│   │   └── utils/     # Helpers (geo, pagination)
-│   └── tests/
-├── apps/
-│   ├── dashboard/     # Next.js admin panel
-│   └── mobile/        # Expo React Native app
-└── packages/          # Shared packages
+CI does not validate a live Supabase project, real Gemini responses, mobile builds or real-world route safety. Deployment and operational security are not implied by a passing test suite.
+
+## Repository layout
+
+```text
+backend/
+  api/
+    routers/            HTTP endpoints
+    services/           Classification, clustering, scoring, routing
+    models/             Pydantic schemas
+  tests/
+apps/
+  dashboard/            Next.js admin interface
+  mobile/               Expo app
+packages/
+  database/              SQL migrations and seed data
 ```
