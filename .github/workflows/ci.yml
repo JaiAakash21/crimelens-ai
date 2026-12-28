@@ -48,3 +48,10 @@ jobs:
           cache-dependency-path: apps/${{ matrix.app }}/package-lock.json
       - run: npm ci
       - run: npx tsc --noEmit
+
+      - name: Audit dashboard production dependencies
+        if: matrix.app == 'dashboard'
+        run: npm audit --omit=dev --audit-level=high
+      - name: Build dashboard
+        if: matrix.app == 'dashboard'
+        run: npm run build

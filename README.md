@@ -66,7 +66,7 @@ uv sync --locked --no-install-project
 uv run --no-sync pytest -q
 ```
 
-The backend suite exercises incident reporting, classification, geospatial utilities, hotspot clustering and risk scoring. It mocks authentication and external services where required. CI also typechecks both frontend apps against their committed npm lockfiles (`npm ci`, then `npx tsc --noEmit`).
+The backend suite exercises incident reporting, classification, geospatial utilities, hotspot clustering and risk scoring. It mocks authentication and external services where required. CI also typechecks both frontend apps against their committed npm lockfiles (`npm ci`, then `npx tsc --noEmit`), audits the dashboard production dependencies, and builds the dashboard.
 
 CI does not validate a live Supabase project, real Gemini responses, mobile builds or real-world route safety. Deployment and operational security are not implied by a passing test suite.
 
